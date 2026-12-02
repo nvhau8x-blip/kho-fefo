@@ -60,8 +60,7 @@
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans p-2 md:p-4 relative">
 
-  <!-- KPI Cards (Thu gọn tối ưu cho Mobile, mở rộng trên PC) -->
-<!-- Header (Gộp gọn 1 dòng trên Mobile, đầy đủ trên PC) -->
+  <!-- Header (Gộp gọn 1 dòng trên Mobile, đầy đủ trên PC) -->
   <header class="bg-emerald-900 text-white rounded-xl shadow-md px-3 py-2 md:p-4 mb-2 md:mb-3">
     <div class="flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
@@ -146,7 +145,7 @@
     </div>
   </section>
 
-  <!-- Thanh tìm kiếm, Chế độ Nhập/Xuất & 7 Nút lọc SKU -->
+  <!-- Thanh tìm kiếm, Chế độ Nhập/Xuất & Nút lọc SKU -->
   <section class="bg-white p-2.5 md:p-3 rounded-xl border border-slate-200 shadow-sm mb-3 space-y-2.5">
     <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
       <!-- Ô tìm kiếm -->
@@ -166,7 +165,7 @@
       </div>
     </div>
 
-    <!-- 7 Nút lọc nhanh SKU (có số lượng BIN tự động) -->
+    <!-- Nút lọc nhanh SKU (có số lượng BIN tự động) -->
     <div id="quickFilterButtons" class="flex flex-wrap items-center gap-1.5">
       <button onclick="setQuickFilter('ALL')" data-filter="ALL" class="filter-chip active px-2.5 py-1.5 rounded-lg text-xs font-bold transition shadow-sm bg-emerald-800 text-white border border-emerald-800">
         Tất cả <span class="chip-count opacity-80"></span>
@@ -174,8 +173,14 @@
       <button onclick="setQuickFilter('Silver 330 Tết')" data-filter="Silver 330 Tết" class="filter-chip px-2.5 py-1.5 rounded-lg text-xs font-bold transition bg-slate-100 text-slate-700 hover:bg-sky-50 border border-slate-200">
         Silver 330 Tết <span class="chip-count opacity-70"></span>
       </button>
+      <button onclick="setQuickFilter('Silver 330 Thường')" data-filter="Silver 330 Thường" class="filter-chip px-2.5 py-1.5 rounded-lg text-xs font-bold transition bg-slate-100 text-slate-700 hover:bg-sky-50 border border-slate-200">
+        Silver 330 Thường <span class="chip-count opacity-70"></span>
+      </button>
       <button onclick="setQuickFilter('Silver 250 Tết')" data-filter="Silver 250 Tết" class="filter-chip px-2.5 py-1.5 rounded-lg text-xs font-bold transition bg-slate-100 text-slate-700 hover:bg-sky-50 border border-slate-200">
         Silver 250 Tết <span class="chip-count opacity-70"></span>
+      </button>
+      <button onclick="setQuickFilter('Silver 250 Thường')" data-filter="Silver 250 Thường" class="filter-chip px-2.5 py-1.5 rounded-lg text-xs font-bold transition bg-slate-100 text-slate-700 hover:bg-sky-50 border border-slate-200">
+        Silver 250 Thường <span class="chip-count opacity-70"></span>
       </button>
       <button onclick="setQuickFilter('Ken 330')" data-filter="Ken 330" class="filter-chip px-2.5 py-1.5 rounded-lg text-xs font-bold transition bg-slate-100 text-slate-700 hover:bg-sky-50 border border-slate-200">
         Ken 330 <span class="chip-count opacity-70"></span>
@@ -385,14 +390,18 @@
       }
     }
 
-    // ================= QUY ĐỔI 7 SKU =================
+    // ================= QUY ĐỔI SKU =================
     function getStandardAbbr(sku, desc) {
       const combined = `${sku || ''} ${desc || ''}`.toUpperCase().trim();
       if (!combined || combined.includes("CAN AI")) return "";
 
       if (combined.includes("CASE")) {
-        if (combined.includes("SILVER 330")) return "Silver 330 Tết";
-        if (combined.includes("SILVER 250")) return "Silver 250 Tết";
+        if (combined.includes("SILVER") && combined.includes("330")) {
+          return combined.includes("FEST") ? "Silver 330 Tết" : "Silver 330 Thường";
+        }
+        if (combined.includes("SILVER") && combined.includes("250")) {
+          return combined.includes("FEST") ? "Silver 250 Tết" : "Silver 250 Thường";
+        }
         if (combined.includes("KEN FEST") || combined.includes("KEN 330")) return "Ken 330";
         if (combined.includes("CRYS 330") || combined.includes("CRYSTAL 330")) return "Ti Cry 330";
         if (combined.includes("CRYS 250") || combined.includes("CRYSTAL 250")) return "Ti Cry 250";
@@ -674,7 +683,7 @@
       }
     }
 
-  function updateKPIs() {
+    function updateKPIs() {
       const uniqueBins = [...new Set(inventory.map(i => i.bin))];
       const totalBins = uniqueBins.length;
       const occupiedBins = uniqueBins.filter(b => inventory.some(i => i.bin === b && i.qtyPL > 0)).length;
@@ -815,7 +824,6 @@
           const rankB = getPriorityRank(b);
 
           if (currentWorkMode === 'INBOUND') {
-            // Nhập kho: 1 (Còn chỗ) -> 2 (BIN Đầy) -> 3 (BIN Trống)
             if (rankA !== rankB) return rankA - rankB;
             if (rankA === 3) return a.bin.localeCompare(b.bin);
 
@@ -831,7 +839,6 @@
             if (!dateA) return 1;
             if (!dateB) return -1;
           } else {
-            // Xuất FEFO: Có hàng lên trước (date cũ nhất lên đầu), BIN Trống xuống cuối
             const isEmptyA = a.qtyPL === 0 ? 1 : 0;
             const isEmptyB = b.qtyPL === 0 ? 1 : 0;
             if (isEmptyA !== isEmptyB) return isEmptyA - isEmptyB;
