@@ -164,7 +164,70 @@
         </button>
       </div>
     </div>
+<!-- KHUNG QUÉT HONEYWELL -->
+<div id="honeywell-box" style="background:#f0fdf4; border:2px solid #16a34a; border-radius:10px; padding:12px; margin:10px 0;">
+  <div style="font-weight:bold; color:#15803d; margin-bottom:8px;">🔫 Quét Pallet (Honeywell)</div>
+  
+  <div style="display:flex; gap:8px; margin-bottom:8px;">
+    <select id="scanType" style="flex:1; padding:8px; border-radius:6px; border:1px solid #ccc;">
+      <option value="Nhập kho">📥 Nhập kho</option>
+      <option value="Xuất kho">📤 Xuất kho</option>
+    </select>
+    <input id="scanBin" type="text" placeholder="Nhập BIN (VD: D04)" 
+           style="flex:1; padding:8px; border-radius:6px; border:1px solid #ccc; text-transform:uppercase;">
+  </div>
 
+  <input id="honeywellInput" type="text" placeholder="Chạm vào đây rồi bóp cò quét QR..." 
+         autocomplete="off"
+         style="width:100%; box-sizing:border-box; padding:10px; border-radius:6px; border:2px solid #2563eb; font-size:15px;">
+  
+  <div id="scanStatus" style="margin-top:8px; font-size:14px; font-weight:bold;"></div>
+</div>
+
+<script>
+  const SCAN_API_URL = "https://script.google.com/macros/s/AKfycbz2C41PeJ-LkmEzgM-YlmaYwzTpKTBP_OBJG8NWiYU7bOax0YnrLrcQfETVyTaZIgvT/exec";
+
+  const hwInput = document.getElementById("honeywellInput");
+  const scanStatus = document.getElementById("scanStatus");
+
+  hwInput.addEventListener("keydown", async function(e) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      const qr = hwInput.value.trim();
+      const bin = document.getElementById("scanBin").value.trim().toUpperCase();
+      const type = document.getElementById("scanType").value;
+
+      if (!bin) {
+        scanStatus.style.color = "#dc2626";
+        scanStatus.innerText = "⚠️ Vui lòng nhập vị trí BIN trước khi quét!";
+        hwInput.value = "";
+        document.getElementById("scanBin").focus();
+        return;
+      }
+      if (!qr) return;
+
+      hwInput.value = "";
+      scanStatus.style.color = "#2563eb";
+      scanStatus.innerText = "⏳ Đang gửi dữ liệu...";
+
+      try {
+        const res = await fetch(SCAN_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ qr, bin, type })
+        });
+        const result = await res.json();
+
+        scanStatus.style.color = (result.status === "ok") ? "#16a34a" : "#dc2626";
+        scanStatus.innerText = result.msg;
+      } catch (err) {
+        scanStatus.style.color = "#dc2626";
+        scanStatus.innerText = "❌ Lỗi kết nối mạng, thử quét lại!";
+      }
+      hwInput.focus();
+    }
+  });
+</script>
     <!-- Nút lọc nhanh SKU (có số lượng BIN tự động) -->
     <div id="quickFilterButtons" class="flex flex-wrap items-center gap-1.5">
       <button onclick="setQuickFilter('ALL')" data-filter="ALL" class="filter-chip active px-2.5 py-1.5 rounded-lg text-xs font-bold transition shadow-sm bg-emerald-800 text-white border border-emerald-800">
