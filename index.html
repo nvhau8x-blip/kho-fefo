@@ -187,21 +187,40 @@
 <script>
   const SCAN_API_URL = "https://script.google.com/macros/s/AKfycbz2C41PeJ-LkmEzgM-YlmaYwzTpKTBP_OBJG8NWiYU7bOax0YnrLrcQfETVyTaZIgvT/exec";
 
+  const scanTypeEl = document.getElementById("scanType");
+  const scanBinEl = document.getElementById("scanBin");
   const hwInput = document.getElementById("honeywellInput");
   const scanStatus = document.getElementById("scanStatus");
+
+  // Tự động khóa/mở ô BIN khi đổi Nhập kho <-> Xuất kho
+  scanTypeEl.addEventListener("change", function() {
+    if (this.value === "Xuất kho") {
+      scanBinEl.value = "";
+      scanBinEl.disabled = true;
+      scanBinEl.placeholder = "Tự lấy BIN lúc Nhập...";
+      scanBinEl.style.backgroundColor = "#e5e7eb";
+      hwInput.focus();
+    } else {
+      scanBinEl.disabled = false;
+      scanBinEl.placeholder = "Nhập BIN (VD: D04)";
+      scanBinEl.style.backgroundColor = "#ffffff";
+      scanBinEl.focus();
+    }
+  });
 
   hwInput.addEventListener("keydown", async function(e) {
     if (e.key === "Enter") {
       e.preventDefault();
       const qr = hwInput.value.trim();
-      const bin = document.getElementById("scanBin").value.trim().toUpperCase();
-      const type = document.getElementById("scanType").value;
+      const bin = scanBinEl.value.trim().toUpperCase();
+      const type = scanTypeEl.value;
 
-      if (!bin) {
+      // Chỉ bắt buộc nhập BIN khi chọn Nhập kho
+      if (type === "Nhập kho" && !bin) {
         scanStatus.style.color = "#dc2626";
-        scanStatus.innerText = "⚠️ Vui lòng nhập vị trí BIN trước khi quét!";
+        scanStatus.innerText = "⚠️ Vui lòng nhập vị trí BIN trước khi Nhập kho!";
         hwInput.value = "";
-        document.getElementById("scanBin").focus();
+        scanBinEl.focus();
         return;
       }
       if (!qr) return;
