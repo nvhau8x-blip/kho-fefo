@@ -202,13 +202,11 @@
           <button type="button" onclick="clearScanBin()" class="px-2 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg text-xs font-bold" title="Xóa BIN">✕</button>
         </div>
 
-        <!-- Ô chọn Line (hiện khi Xuất kho hoặc Trả kho) -->
+        <!-- Ô chọn Line (hiện khi Xuất kho hoặc Trả kho - chỉ gồm CL4 và CL5) -->
         <div id="outboundLineGroup" class="col-span-7 sm:col-span-4 hidden flex gap-1">
           <select id="scanLine" class="flex-1 min-w-0 px-2 py-2 rounded-lg border-2 border-red-300 bg-white text-xs sm:text-sm font-black text-red-700 focus:outline-none focus:border-red-600">
             <option value="CL4">🏭 CL4</option>
-            <option value="CL5" selected>🏭 CL5</option>
-            <option value="CL6">🏭 CL6</option>
-            <option value="KHAC">🏭 Khác</option>
+            <option value="CL5">🏭 CL5</option>
           </select>
           <input id="shiftTargetInput" type="number" min="0" placeholder="KH PL"
                  class="w-16 px-1.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-bold text-center text-slate-800 focus:outline-none focus:border-blue-500"
@@ -227,7 +225,7 @@
       <!-- Ô nhận tín hiệu quét từ nút xanh giữa CK65 -->
       <div class="relative">
         <input id="honeywellInput" type="text"
-               placeholder="Bấm nút xanh CK65 quét QR Pallet / BIN:D04 / CMD:XUAT_CL5 / CMD:TRA_CL5..."
+               placeholder="Bấm nút xanh CK65 quét QR Pallet / BIN:D04 / CMD:XUAT_CL4 / CMD:XUAT_CL5..."
                autocomplete="off"
                class="w-full px-3 py-2.5 rounded-lg border-2 border-blue-600 bg-white text-sm font-mono font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-400 shadow-inner">
       </div>
@@ -240,17 +238,24 @@
 
     <!-- THẺ SẢN LƯỢNG CA CỦA TÔI (FLD TỰ THEO DÕI REALTIME TRÊN CK65 & ĐIỆN THOẠI) -->
     <div id="shiftStatsCard" class="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-3 shadow-sm flex flex-col justify-between gap-2">
-      <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
         <div class="min-w-0">
-          <div class="flex items-center gap-1.5">
+          <div class="flex items-center gap-1.5 flex-wrap">
             <span class="text-xs font-black text-slate-800 uppercase">📊 Sản lượng ca của tôi</span>
             <span id="statShiftBadge" class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[10px] font-black">Ca --</span>
           </div>
           <p id="statFilterDesc" class="text-[11px] text-slate-500 truncate">Đang đồng bộ từ SCAN_STOCK...</p>
         </div>
-        <button onclick="openShiftHistoryModal()" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 active:scale-95 transition rounded-lg text-[11px] font-bold text-slate-700 border border-slate-200 shrink-0">
-          📋 Chi tiết / Hủy
-        </button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <!-- Nút chuyển nhanh CL4 / CL5 luôn hiển thị -->
+          <div class="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-300">
+            <button type="button" id="quickLineBtnCL4" onclick="setActiveLine('CL4')" class="px-2 py-1 rounded-md text-[11px] font-black transition text-slate-600">CL4</button>
+            <button type="button" id="quickLineBtnCL5" onclick="setActiveLine('CL5')" class="px-2 py-1 rounded-md text-[11px] font-black transition bg-blue-700 text-white shadow-sm">CL5</button>
+          </div>
+          <button onclick="openShiftHistoryModal()" class="px-2 py-1.5 bg-slate-100 hover:bg-slate-200 active:scale-95 transition rounded-lg text-[11px] font-bold text-slate-700 border border-slate-200">
+            📋 Hủy
+          </button>
+        </div>
       </div>
 
       <!-- 3 ô số liệu lớn: Thực xuất (Xuất - Trả) | Tổng Line | Trả kho / Nhập -->
@@ -399,6 +404,19 @@
           <input type="text" id="operatorInput" placeholder="Nhập tên (VD: Mr Hậu, Phước FLD...)" onkeydown="if(event.key==='Enter') confirmOperator()" class="w-full px-4 py-3 text-base font-bold text-slate-900 bg-white border-2 border-[#1e436d] rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 transition">
         </div>
 
+        <!-- Chọn dây chuyền đang chạy ngay đầu ca -->
+        <div>
+          <p class="text-xs font-bold text-slate-600 mb-1.5">Dây chuyền bạn đang cấp ca này:</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="modalLineBtnCL4" onclick="setActiveLine('CL4')" class="py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-slate-50 text-slate-700 font-black text-sm transition">
+              🏭 Chạy CL4
+            </button>
+            <button type="button" id="modalLineBtnCL5" onclick="setActiveLine('CL5')" class="py-2.5 px-3 rounded-xl border-2 border-blue-600 bg-blue-600 text-white font-black text-sm shadow transition">
+              🏭 Chạy CL5
+            </button>
+          </div>
+        </div>
+
         <button onclick="confirmOperator()" class="w-full py-3.5 px-4 bg-[#2c537a] hover:bg-[#224263] active:scale-[0.98] transition rounded-xl text-white font-black text-sm tracking-wider shadow-md uppercase">
           BẮT ĐẦU
         </button>
@@ -544,9 +562,7 @@
             <label class="block font-bold text-slate-600 mb-1">Dây chuyền (Line)</label>
             <select id="mpLine" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 font-bold bg-white">
               <option value="CL4">CL4</option>
-              <option value="CL5" selected>CL5</option>
-              <option value="CL6">CL6</option>
-              <option value="KHAC">Khác</option>
+              <option value="CL5">CL5</option>
             </select>
           </div>
         </div>
@@ -844,13 +860,43 @@
       fetchShiftStats();
     }
 
-    scanTypeEl.addEventListener('change', () => updateScanModeUI(true));
-    scanLineEl.addEventListener('change', () => {
-      try { localStorage.setItem('kho_current_line', scanLineEl.value); } catch (e) {}
+    function syncLineButtonsUI(line) {
+      const active = (line === 'CL4') ? 'CL4' : 'CL5';
+      const q4 = document.getElementById('quickLineBtnCL4');
+      const q5 = document.getElementById('quickLineBtnCL5');
+      const m4 = document.getElementById('modalLineBtnCL4');
+      const m5 = document.getElementById('modalLineBtnCL5');
+
+      if (q4 && q5) {
+        q4.className = active === 'CL4'
+          ? 'px-2 py-1 rounded-md text-[11px] font-black transition bg-blue-700 text-white shadow-sm'
+          : 'px-2 py-1 rounded-md text-[11px] font-black transition text-slate-600 hover:text-slate-900';
+        q5.className = active === 'CL5'
+          ? 'px-2 py-1 rounded-md text-[11px] font-black transition bg-blue-700 text-white shadow-sm'
+          : 'px-2 py-1 rounded-md text-[11px] font-black transition text-slate-600 hover:text-slate-900';
+      }
+      if (m4 && m5) {
+        m4.className = active === 'CL4'
+          ? 'py-2.5 px-3 rounded-xl border-2 border-blue-600 bg-blue-600 text-white font-black text-sm shadow transition'
+          : 'py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-slate-50 text-slate-700 font-black text-sm hover:border-blue-300 transition';
+        m5.className = active === 'CL5'
+          ? 'py-2.5 px-3 rounded-xl border-2 border-blue-600 bg-blue-600 text-white font-black text-sm shadow transition'
+          : 'py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-slate-50 text-slate-700 font-black text-sm hover:border-blue-300 transition';
+      }
+    }
+
+    function setActiveLine(line, skipFetch = false) {
+      const validLine = (line === 'CL4') ? 'CL4' : 'CL5';
+      scanLineEl.value = validLine;
+      try { localStorage.setItem('kho_current_line', validLine); } catch (e) {}
+      syncLineButtonsUI(validLine);
       loadTargetForCurrentLine();
-      fetchShiftStats();
+      if (!skipFetch) fetchShiftStats();
       focusScannerIfAllowed();
-    });
+    }
+
+    scanTypeEl.addEventListener('change', () => updateScanModeUI(true));
+    scanLineEl.addEventListener('change', () => setActiveLine(scanLineEl.value));
 
     targetInputEl.addEventListener('input', () => {
       try { localStorage.setItem(`kho_target_${scanLineEl.value}`, targetInputEl.value); } catch (e) {}
@@ -932,7 +978,7 @@
 
       const upper = raw.toUpperCase();
 
-      // 1. NHẬN DIỆN QR LỆNH NHANH (CMD:NHAP, CMD:XUAT_CL4/5/6, CMD:TRA_CL4/5/6)
+      // 1. NHẬN DIỆN QR LỆNH NHANH (CMD:NHAP, CMD:XUAT_CL4/CL5, CMD:TRA_CL4/CL5)
       if (upper.startsWith('CMD:')) {
         const cmd = upper.replace('CMD:', '').trim();
         playBeep('cmd');
@@ -944,10 +990,8 @@
         } else if (cmd.startsWith('XUAT')) {
           scanTypeEl.value = 'Xuất kho';
           const linePart = cmd.split('_')[1];
-          if (linePart && ['CL4', 'CL5', 'CL6', 'KHAC'].includes(linePart)) {
-            scanLineEl.value = linePart;
-            try { localStorage.setItem('kho_current_line', linePart); } catch (ex) {}
-            loadTargetForCurrentLine();
+          if (linePart && ['CL4', 'CL5'].includes(linePart)) {
+            setActiveLine(linePart, true);
           }
           updateScanModeUI(true);
           scanStatus.className = 'text-xs sm:text-sm font-bold text-red-700';
@@ -955,10 +999,8 @@
         } else if (cmd.startsWith('TRA')) {
           scanTypeEl.value = 'Trả kho';
           const linePart = cmd.split('_')[1];
-          if (linePart && ['CL4', 'CL5', 'CL6', 'KHAC'].includes(linePart)) {
-            scanLineEl.value = linePart;
-            try { localStorage.setItem('kho_current_line', linePart); } catch (ex) {}
-            loadTargetForCurrentLine();
+          if (linePart && ['CL4', 'CL5'].includes(linePart)) {
+            setActiveLine(linePart, true);
           }
           updateScanModeUI(true);
           scanStatus.className = 'text-xs sm:text-sm font-bold text-amber-800';
@@ -1440,8 +1482,7 @@
       const savedRecent = JSON.parse(localStorage.getItem('kho_recent_users') || '["Mr Hậu"]');
       const lastUser = localStorage.getItem('kho_current_user') || '';
       const savedLine = localStorage.getItem('kho_current_line') || 'CL5';
-      if (['CL4', 'CL5', 'CL6', 'KHAC'].includes(savedLine)) scanLineEl.value = savedLine;
-      loadTargetForCurrentLine();
+      setActiveLine(savedLine === 'CL4' ? 'CL4' : 'CL5', true);
 
       if (lastUser) document.getElementById('operatorInput').value = lastUser;
       renderRecentUsers(savedRecent);
