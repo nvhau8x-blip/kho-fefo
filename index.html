@@ -167,12 +167,15 @@
 
     <!-- KHUNG QUÉT HONEYWELL -->
     <div id="honeywell-box" class="lg:col-span-7 bg-emerald-50/90 border-2 border-emerald-600 rounded-xl p-3 shadow-sm space-y-2 transition-colors">
-      <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
         <div class="flex items-center gap-1.5">
           <span class="text-sm">🔫</span>
           <span class="text-xs font-black text-emerald-900 uppercase tracking-wide">Quét QR Honeywell CK65</span>
         </div>
         <div class="flex items-center gap-2">
+          <button type="button" onclick="openManualPartialModal()" class="px-2 py-1 bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 rounded-md text-[11px] font-black transition" title="Ghi nhận hàng lẻ khi pallet bị rách hoặc mất tem QR">
+            📝 Lẻ không QR
+          </button>
           <label class="inline-flex items-center gap-1 text-[11px] font-bold text-slate-700 cursor-pointer select-none" title="Tự động giữ con trỏ tại ô quét để bấm nút xanh CK65 liên tục">
             <input type="checkbox" id="autoFocusToggle" checked class="rounded border-slate-400 text-emerald-600 focus:ring-emerald-500">
             🎯 Khóa ô quét
@@ -184,45 +187,54 @@
         </div>
       </div>
 
-      <!-- Hàng điều khiển: Loại giao dịch + BIN (khi Nhập) hoặc Line & Mục tiêu (khi Xuất) -->
-      <div class="grid grid-cols-12 gap-2">
-        <select id="scanType" class="col-span-5 px-2.5 py-2 rounded-lg border-2 border-slate-300 bg-white text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:border-emerald-600">
-          <option value="Nhập kho">📥 Nhập kho</option>
+      <!-- Hàng 1: Loại giao dịch + BIN (Nhập / Trả) + Line (Xuất / Trả) -->
+      <div class="grid grid-cols-12 gap-1.5">
+        <select id="scanType" class="col-span-5 sm:col-span-4 px-2 py-2 rounded-lg border-2 border-slate-300 bg-white text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:border-emerald-600">
+          <option value="Nhập kho">📥 Nhập kho (NCC)</option>
           <option value="Xuất kho">📤 Xuất kho (FEFO)</option>
+          <option value="Trả kho">↩️ Trả kho (Dư SX)</option>
         </select>
 
-        <!-- Ô nhập/quét BIN (chỉ hiện khi Nhập kho) -->
-        <div id="inboundBinGroup" class="col-span-7 flex gap-1.5">
-          <input id="scanBin" type="text" placeholder="Nhập hoặc quét BIN (VD: D04)"
-                 class="flex-1 min-w-0 px-2.5 py-2 rounded-lg border-2 border-slate-300 bg-white text-xs sm:text-sm font-black uppercase text-slate-900 focus:outline-none focus:border-emerald-600">
-          <button type="button" onclick="clearScanBin()" class="px-2.5 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg text-xs font-bold" title="Xóa BIN">✕</button>
+        <!-- Ô nhập/quét BIN (hiện khi Nhập kho hoặc Trả kho) -->
+        <div id="inboundBinGroup" class="col-span-7 sm:col-span-4 flex gap-1">
+          <input id="scanBin" type="text" placeholder="BIN (VD: D04)"
+                 class="flex-1 min-w-0 px-2 py-2 rounded-lg border-2 border-slate-300 bg-white text-xs sm:text-sm font-black uppercase text-slate-900 focus:outline-none focus:border-emerald-600">
+          <button type="button" onclick="clearScanBin()" class="px-2 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg text-xs font-bold" title="Xóa BIN">✕</button>
         </div>
 
-        <!-- Ô chọn Line & Mục tiêu (chỉ hiện khi Xuất kho) -->
-        <div id="outboundLineGroup" class="col-span-7 hidden flex gap-1.5">
-          <select id="scanLine" class="flex-1 px-2 py-2 rounded-lg border-2 border-red-300 bg-white text-xs sm:text-sm font-black text-red-700 focus:outline-none focus:border-red-600">
-            <option value="CL4">🏭 Line CL4</option>
-            <option value="CL5" selected>🏭 Line CL5</option>
-            <option value="CL6">🏭 Line CL6</option>
+        <!-- Ô chọn Line (hiện khi Xuất kho hoặc Trả kho) -->
+        <div id="outboundLineGroup" class="col-span-7 sm:col-span-4 hidden flex gap-1">
+          <select id="scanLine" class="flex-1 min-w-0 px-2 py-2 rounded-lg border-2 border-red-300 bg-white text-xs sm:text-sm font-black text-red-700 focus:outline-none focus:border-red-600">
+            <option value="CL4">🏭 CL4</option>
+            <option value="CL5" selected>🏭 CL5</option>
+            <option value="CL6">🏭 CL6</option>
             <option value="KHAC">🏭 Khác</option>
           </select>
-          <input id="shiftTargetInput" type="number" min="0" placeholder="KH (PL)"
-                 class="w-20 sm:w-24 px-2 py-2 rounded-lg border border-slate-300 bg-white text-xs font-bold text-center text-slate-800 focus:outline-none focus:border-blue-500"
-                 title="Nhập số pallet kế hoạch của Line để theo dõi tiến độ (VD: 278)">
+          <input id="shiftTargetInput" type="number" min="0" placeholder="KH PL"
+                 class="w-16 px-1.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-bold text-center text-slate-800 focus:outline-none focus:border-blue-500"
+                 title="Kế hoạch cấp của Line (PL), VD: 278">
+        </div>
+
+        <!-- Ô nhập Số lượng thùng LẺ (để trống = nguyên 1400 hoặc tự nhớ SL lẻ) -->
+        <div class="col-span-12 sm:col-span-4 flex items-center gap-1">
+          <input id="scanCustomQty" type="number" min="1" max="1400" placeholder="SL thùng (mặc định 1400)"
+                 class="flex-1 min-w-0 px-2 py-2 rounded-lg border-2 border-amber-300 bg-white text-xs font-black text-amber-900 placeholder:font-normal placeholder:text-slate-400 focus:outline-none focus:border-amber-500"
+                 title="Chỉ nhập khi pallet bị LẺ (dưới 1400 thùng). Để trống = chuẩn 1400 hoặc tự nhớ SL lẻ của pallet trả kho">
+          <button type="button" onclick="clearCustomQty()" class="px-2 py-2 bg-amber-100 hover:bg-amber-200 text-amber-800 rounded-lg text-[11px] font-bold shrink-0" title="Đặt lại mặc định 1400">1400</button>
         </div>
       </div>
 
       <!-- Ô nhận tín hiệu quét từ nút xanh giữa CK65 -->
       <div class="relative">
         <input id="honeywellInput" type="text"
-               placeholder="Bấm nút xanh CK65 quét QR Pallet / BIN:D04 / CMD:XUAT_CL5..."
+               placeholder="Bấm nút xanh CK65 quét QR Pallet / BIN:D04 / CMD:XUAT_CL5 / CMD:TRA_CL5..."
                autocomplete="off"
                class="w-full px-3 py-2.5 rounded-lg border-2 border-blue-600 bg-white text-sm font-mono font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-400 shadow-inner">
       </div>
 
       <!-- Trạng thái phản hồi lần quét gần nhất -->
       <div id="scanStatus" class="text-xs sm:text-sm font-bold min-h-[20px] text-slate-600">
-        💡 Mẹo: Quét tem <span class="font-mono bg-white px-1 rounded border">BIN:D04</span> để khóa vị trí nhập nhanh, hoặc <span class="font-mono bg-white px-1 rounded border">CMD:XUAT_CL5</span> để đổi sang xuất FEFO.
+        💡 Hàng nguyên để trống ô SL (1400). Hàng lẻ: gõ số thùng (VD: <span class="font-mono bg-white px-1 rounded border">600</span>) rồi bóp nút xanh quét tem QR!
       </div>
     </div>
 
@@ -241,22 +253,22 @@
         </button>
       </div>
 
-      <!-- 3 ô số liệu lớn: Đã Xuất (của tôi) | Tổng Line | Đã Nhập -->
-      <div class="grid grid-cols-3 gap-2 text-center">
+      <!-- 3 ô số liệu lớn: Thực xuất (Xuất - Trả) | Tổng Line | Trả kho / Nhập -->
+      <div class="grid grid-cols-3 gap-1.5 text-center">
         <div class="bg-red-50 border border-red-200 rounded-lg p-1.5">
-          <div class="text-[10px] font-bold text-red-700 uppercase">Tôi đã xuất</div>
-          <div id="statMyOut" class="text-xl font-black text-red-600 leading-tight">0</div>
-          <div class="text-[10px] text-red-500 font-semibold">Pallet</div>
+          <div class="text-[10px] font-bold text-red-700 uppercase">Thực xuất (Tôi)</div>
+          <div id="statMyOut" class="text-base sm:text-lg font-black text-red-600 leading-tight">0 PL</div>
+          <div id="statMyOutPcs" class="text-[10px] text-red-500 font-semibold">0 thùng</div>
         </div>
         <div class="bg-blue-50 border border-blue-200 rounded-lg p-1.5">
-          <div id="statLineLabel" class="text-[10px] font-bold text-blue-700 uppercase">Tổng CL5</div>
-          <div id="statLineOut" class="text-xl font-black text-blue-600 leading-tight">0</div>
-          <div id="statTargetPct" class="text-[10px] text-blue-500 font-semibold">Pallet</div>
+          <div id="statLineLabel" class="text-[10px] font-bold text-blue-700 uppercase">Thực xuất CL5</div>
+          <div id="statLineOut" class="text-base sm:text-lg font-black text-blue-600 leading-tight">0 PL</div>
+          <div id="statTargetPct" class="text-[10px] text-blue-500 font-semibold">0 thùng</div>
         </div>
-        <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-1.5">
-          <div class="text-[10px] font-bold text-emerald-700 uppercase">Tôi đã nhập</div>
-          <div id="statMyIn" class="text-xl font-black text-emerald-600 leading-tight">0</div>
-          <div class="text-[10px] text-emerald-500 font-semibold">Pallet</div>
+        <div class="bg-amber-50 border border-amber-200 rounded-lg p-1.5">
+          <div class="text-[10px] font-bold text-amber-800 uppercase">Trả kho / Nhập</div>
+          <div id="statMyRet" class="text-base sm:text-lg font-black text-amber-700 leading-tight">0 PL</div>
+          <div id="statMyInSub" class="text-[10px] text-emerald-700 font-semibold">Nhập: 0 PL</div>
         </div>
       </div>
 
@@ -267,7 +279,7 @@
         </div>
       </div>
 
-      <!-- Gom nhanh số lượng đã xuất theo từng BIN (thay sổ cộng tay) -->
+      <!-- Gom nhanh số lượng thực xuất theo từng BIN (thay sổ cộng tay) -->
       <div id="statByBinList" class="flex flex-wrap items-center gap-1 text-[11px] text-slate-500">
         <span class="italic text-slate-400">Chưa có lượt xuất nào trong ca này.</span>
       </div>
@@ -508,6 +520,90 @@
     </div>
   </div>
 
+  <!-- ================= POPUP 5: NHẬP / TRẢ / XUẤT HÀNG LẺ KHÔNG CÓ TEM QR ================= -->
+  <div id="manualPartialModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden border border-slate-200">
+      <div class="bg-amber-600 text-white px-4 py-3 flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-black uppercase">📝 Hàng lẻ không có tem QR</h3>
+          <p class="text-[11px] text-amber-100">Dùng khi trả bó lẻ hoặc tem QR bị rách/mất (chuẩn 1.400 thùng/PL)</p>
+        </div>
+        <button onclick="closeManualPartialModal()" class="w-8 h-8 rounded-lg bg-amber-700 hover:bg-amber-800 text-white font-bold">✕</button>
+      </div>
+      <div class="p-4 space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Loại giao dịch</label>
+            <select id="mpType" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 font-bold bg-white">
+              <option value="Trả kho">↩️ Trả kho (Dư SX)</option>
+              <option value="Xuất kho">📤 Xuất lẻ ra Line</option>
+              <option value="Nhập kho">📥 Nhập lẻ vào kho</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Dây chuyền (Line)</label>
+            <select id="mpLine" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 font-bold bg-white">
+              <option value="CL4">CL4</option>
+              <option value="CL5" selected>CL5</option>
+              <option value="CL6">CL6</option>
+              <option value="KHAC">Khác</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Vị trí BIN *</label>
+            <input id="mpBin" type="text" placeholder="VD: C02" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 font-black uppercase">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Số thùng lẻ (PCS) *</label>
+            <input id="mpQty" type="number" min="1" max="1400" placeholder="VD: 600" class="w-full px-2.5 py-2 rounded-lg border-2 border-amber-400 font-black text-amber-900">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Loại Carton (SKU) *</label>
+            <select id="mpSku" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 font-bold bg-white">
+              <option value="HES">HES (Silver 250/330)</option>
+              <option value="HEI">HEI (Ken 330)</option>
+              <option value="TCR">TCR (Tiger Crystal)</option>
+              <option value="TIG">TIG (Tiger 330)</option>
+              <option value="TSM">TSM (Tiger Smooth)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Ngày SX (DDMMYYYY)</label>
+            <input id="mpDate" type="text" placeholder="VD: 26112026" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 font-mono font-bold">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">NCC</label>
+            <select id="mpNcc" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 font-bold bg-white">
+              <option value="VSP">VSP</option>
+              <option value="BP">BP (Box-Pak)</option>
+              <option value="DNV">DNV</option>
+              <option value="OJL">OJL</option>
+              <option value="KHAC">Khác</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Version (tùy chọn)</label>
+            <input id="mpVersion" type="text" placeholder="VD: P45-26" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 font-mono font-bold uppercase">
+          </div>
+        </div>
+
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeManualPartialModal()" class="flex-1 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold rounded-xl">Hủy</button>
+          <button type="button" onclick="submitManualPartial()" class="flex-1 py-2.5 bg-amber-600 hover:bg-amber-700 text-white font-black rounded-xl shadow uppercase">✅ Lưu hàng lẻ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     // ================= CẤU HÌNH KẾT NỐI =================
     const GVIZ_URL = 'https://docs.google.com/spreadsheets/d/1tOhzY2j2NusXQJlXJEMN8dJDPv1Gzbvkq_nSLigVHdY/gviz/tq?tqx=out:csv&sheet=TODAY';
@@ -710,23 +806,35 @@
     let pendingFefoPayload = null; // Lưu tạm giao dịch khi đang hiện cảnh báo sai FEFO
 
     // ================= XỬ LÝ KHUNG QUÉT HONEYWELL CK65 =================
+    const STD_PALLET_QTY = 1400;
     const scanTypeEl = document.getElementById('scanType');
     const scanBinEl = document.getElementById('scanBin');
     const scanLineEl = document.getElementById('scanLine');
+    const scanQtyEl = document.getElementById('scanCustomQty');
     const hwInput = document.getElementById('honeywellInput');
     const scanStatus = document.getElementById('scanStatus');
     const hwBox = document.getElementById('honeywell-box');
     const targetInputEl = document.getElementById('shiftTargetInput');
 
     function updateScanModeUI(syncTableMode = true) {
-      const isOut = scanTypeEl.value === 'Xuất kho';
+      const mode = scanTypeEl.value;
+      const isOut = mode === 'Xuất kho';
+      const isReturn = mode === 'Trả kho';
+      const isIn = mode === 'Nhập kho';
+
+      // Nhập kho: hiện BIN | Xuất kho: hiện Line | Trả kho: hiện CẢ BIN và Line
       document.getElementById('inboundBinGroup').classList.toggle('hidden', isOut);
-      document.getElementById('outboundLineGroup').classList.toggle('hidden', !isOut);
+      document.getElementById('outboundLineGroup').classList.toggle('hidden', isIn);
 
       if (isOut) {
         hwBox.className = 'lg:col-span-7 bg-red-50/70 border-2 border-red-500 rounded-xl p-3 shadow-sm space-y-2 transition-colors';
         if (syncTableMode) setWorkMode('FEFO', false);
         focusScannerIfAllowed();
+      } else if (isReturn) {
+        hwBox.className = 'lg:col-span-7 bg-amber-50/90 border-2 border-amber-500 rounded-xl p-3 shadow-sm space-y-2 transition-colors';
+        if (syncTableMode) setWorkMode('INBOUND', false);
+        if (!scanBinEl.value.trim()) scanBinEl.focus();
+        else focusScannerIfAllowed();
       } else {
         hwBox.className = 'lg:col-span-7 bg-emerald-50/90 border-2 border-emerald-600 rounded-xl p-3 shadow-sm space-y-2 transition-colors';
         if (syncTableMode) setWorkMode('INBOUND', false);
@@ -761,12 +869,18 @@
       scanBinEl.focus();
     }
 
+    function clearCustomQty() {
+      scanQtyEl.value = '';
+      focusScannerIfAllowed();
+    }
+
     function focusScannerIfAllowed() {
       const lockOn = document.getElementById('autoFocusToggle')?.checked;
       const anyModalOpen = !document.getElementById('userSelectModal').classList.contains('hidden')
         || !document.getElementById('errorModal').classList.contains('hidden')
         || !document.getElementById('fefoWarningModal').classList.contains('hidden')
-        || !document.getElementById('shiftHistoryModal').classList.contains('hidden');
+        || !document.getElementById('shiftHistoryModal').classList.contains('hidden')
+        || !document.getElementById('manualPartialModal').classList.contains('hidden');
       if (lockOn && !anyModalOpen) {
         setTimeout(() => hwInput.focus(), 60);
       }
@@ -818,7 +932,7 @@
 
       const upper = raw.toUpperCase();
 
-      // 1. NHẬN DIỆN QR LỆNH NHANH (CMD:NHAP, CMD:XUAT_CL4, CMD:XUAT_CL5...)
+      // 1. NHẬN DIỆN QR LỆNH NHANH (CMD:NHAP, CMD:XUAT_CL4/5/6, CMD:TRA_CL4/5/6)
       if (upper.startsWith('CMD:')) {
         const cmd = upper.replace('CMD:', '').trim();
         playBeep('cmd');
@@ -838,6 +952,17 @@
           updateScanModeUI(true);
           scanStatus.className = 'text-xs sm:text-sm font-bold text-red-700';
           scanStatus.innerText = `✅ Đã chuyển sang XUẤT KHO FEFO (${scanLineEl.value}). Sẵn sàng quét Pallet!`;
+        } else if (cmd.startsWith('TRA')) {
+          scanTypeEl.value = 'Trả kho';
+          const linePart = cmd.split('_')[1];
+          if (linePart && ['CL4', 'CL5', 'CL6', 'KHAC'].includes(linePart)) {
+            scanLineEl.value = linePart;
+            try { localStorage.setItem('kho_current_line', linePart); } catch (ex) {}
+            loadTargetForCurrentLine();
+          }
+          updateScanModeUI(true);
+          scanStatus.className = 'text-xs sm:text-sm font-bold text-amber-800';
+          scanStatus.innerText = `↩️ Đã chuyển sang TRẢ KHO (${scanLineEl.value}). Quét BIN nhận trả, nhập SL lẻ (nếu có) rồi quét Pallet!`;
         }
         focusScannerIfAllowed();
         return;
@@ -847,27 +972,41 @@
       const binMatch = upper.match(/^(?:BIN:)?([CD]\d{2})$/);
       if (binMatch) {
         const scannedBin = binMatch[1];
-        scanTypeEl.value = 'Nhập kho';
+        // Nếu đang ở chế độ Trả kho thì giữ nguyên Trả kho; còn lại chuyển sang Nhập kho
+        if (scanTypeEl.value !== 'Trả kho') {
+          scanTypeEl.value = 'Nhập kho';
+        }
         scanBinEl.value = scannedBin;
         updateScanModeUI(true);
         playBeep('cmd');
-        scanStatus.className = 'text-xs sm:text-sm font-bold text-emerald-700';
-        scanStatus.innerText = `📍 Đã khóa vị trí BIN ${scannedBin} (Nhập kho). Bấm nút xanh quét liên tiếp từng Pallet!`;
+        const modeLabel = scanTypeEl.value === 'Trả kho' ? 'Trả kho' : 'Nhập kho';
+        scanStatus.className = `text-xs sm:text-sm font-bold ${scanTypeEl.value === 'Trả kho' ? 'text-amber-800' : 'text-emerald-700'}`;
+        scanStatus.innerText = `📍 Đã khóa vị trí BIN ${scannedBin} (${modeLabel}). Bấm nút xanh quét từng Pallet!`;
         hwInput.focus();
         return;
       }
 
       // 3. XỬ LÝ QUÉT QR PALLET CARTON
       const type = scanTypeEl.value;
-      const bin = type === 'Nhập kho' ? scanBinEl.value.trim().toUpperCase() : '';
-      const line = type === 'Xuất kho' ? scanLineEl.value : '';
+      const bin = (type === 'Nhập kho' || type === 'Trả kho') ? scanBinEl.value.trim().toUpperCase() : '';
+      const line = (type === 'Xuất kho' || type === 'Trả kho') ? scanLineEl.value : '';
+      const customQty = parseInt(scanQtyEl.value, 10) || 0;
 
-      if (type === 'Nhập kho' && !bin) {
+      if ((type === 'Nhập kho' || type === 'Trả kho') && !bin) {
         playBeep('error');
         flashBox(false);
         scanStatus.className = 'text-xs sm:text-sm font-bold text-red-600';
-        scanStatus.innerText = '⚠️ Vui lòng nhập hoặc quét tem QR vị trí BIN (VD: BIN:D04) trước khi Nhập kho!';
+        scanStatus.innerText = `⚠️ Vui lòng nhập hoặc quét tem QR vị trí BIN (VD: BIN:D04) trước khi ${type}!`;
         scanBinEl.focus();
+        return;
+      }
+
+      if (customQty < 0 || customQty > STD_PALLET_QTY) {
+        playBeep('error');
+        flashBox(false);
+        scanStatus.className = 'text-xs sm:text-sm font-bold text-red-600';
+        scanStatus.innerText = `⚠️ Số lượng thùng lẻ phải từ 1 đến ${STD_PALLET_QTY} thùng!`;
+        scanQtyEl.focus();
         return;
       }
 
@@ -880,7 +1019,7 @@
           playBeep('alarm');
           flashBox(false);
           openFefoWarningModal(
-            { qr: raw, bin, type, operator: currentOperator, line },
+            { qr: raw, bin, type, operator: currentOperator, line, customQty },
             parsed,
             localCheck
           );
@@ -894,8 +1033,9 @@
         type,
         operator: currentOperator || 'Chưa chọn',
         line,
+        customQty,
         forceFefo: false,
-        fefoStatus: type === 'Xuất kho' ? 'ĐÚNG FEFO' : 'NHẬP OK'
+        fefoStatus: type === 'Xuất kho' ? 'ĐÚNG FEFO' : (type === 'Trả kho' ? 'TRẢ KHO' : 'NHẬP OK')
       });
     });
 
@@ -928,10 +1068,13 @@
         if (result.status === 'ok') {
           playBeep('ok');
           flashBox(true);
+          // Tự động xóa ô SL lẻ về mặc định 1400 sau khi quét xong 1 pallet lẻ để tránh ghi nhầm pallet sau!
+          if (payload.customQty && payload.customQty > 0) {
+            scanQtyEl.value = '';
+          }
           scanStatus.className = 'text-xs sm:text-sm font-bold text-emerald-700';
           scanStatus.innerText = result.msg;
           if (result.stats) renderShiftStats(result.stats);
-          // Tự đồng bộ lại bảng tồn kho sau 2 giây
           setTimeout(() => fetchSheetData(false), 2000);
         } else {
           playBeep('error');
@@ -946,6 +1089,55 @@
         scanStatus.innerText = '❌ Lỗi kết nối mạng, thử quét lại!';
       }
       focusScannerIfAllowed();
+    }
+
+    // ================= POPUP HÀNG LẺ KHÔNG CÓ TEM QR =================
+    function openManualPartialModal() {
+      document.getElementById('mpType').value = scanTypeEl.value || 'Trả kho';
+      document.getElementById('mpLine').value = scanLineEl.value || 'CL5';
+      document.getElementById('mpBin').value = scanBinEl.value || '';
+      document.getElementById('mpQty').value = scanQtyEl.value || '';
+      document.getElementById('manualPartialModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('mpQty').focus(), 80);
+    }
+
+    function closeManualPartialModal() {
+      document.getElementById('manualPartialModal').classList.add('hidden');
+      focusScannerIfAllowed();
+    }
+
+    async function submitManualPartial() {
+      const mType = document.getElementById('mpType').value;
+      const mLine = document.getElementById('mpLine').value;
+      const mBin = document.getElementById('mpBin').value.trim().toUpperCase();
+      const mQty = parseInt(document.getElementById('mpQty').value, 10) || 0;
+      const mSku = document.getElementById('mpSku').value;
+      const mDate = document.getElementById('mpDate').value.trim();
+      const mNcc = document.getElementById('mpNcc').value;
+      const mVersion = document.getElementById('mpVersion').value.trim().toUpperCase();
+
+      if (!mQty || mQty <= 0 || mQty > STD_PALLET_QTY) {
+        showToast(`⚠️ Nhập số thùng lẻ hợp lệ (1 - ${STD_PALLET_QTY})!`, true);
+        return;
+      }
+      if ((mType === 'Nhập kho' || mType === 'Trả kho') && !mBin) {
+        showToast('⚠️ Vui lòng nhập vị trí BIN!', true);
+        return;
+      }
+
+      closeManualPartialModal();
+      await submitScanPayload({
+        action: 'MANUAL_PARTIAL',
+        type: mType,
+        bin: mBin,
+        line: mType === 'Nhập kho' ? '' : mLine,
+        operator: currentOperator || 'Chưa chọn',
+        ncc: mNcc,
+        sku: mSku,
+        version: mVersion || 'LE',
+        prodDate: mDate,
+        qty: mQty
+      });
     }
 
     // ================= POPUP CẢNH BÁO SAI FEFO =================
@@ -1020,7 +1212,6 @@
           renderShiftStats(data.stats);
         }
       } catch (err) {
-        // Nếu Apps Script cũ chưa cập nhật doGet, hiển thị gợi ý nhẹ
         document.getElementById('statFilterDesc').innerText = 'Chưa bật API thống kê (cập nhật Apps Script để đồng bộ sản lượng ca)';
       }
     }
@@ -1031,34 +1222,45 @@
       document.getElementById('statShiftBadge').innerText = `${stats.shiftName} • ${stats.workDate}`;
       document.getElementById('statFilterDesc').innerText = `FLD: ${currentOperator || 'Tất cả'} | Line: ${line}${stats.fefoViolations > 0 ? ` • ⚠️ ${stats.fefoViolations} ngoại lệ FEFO` : ''}`;
 
-      document.getElementById('statMyOut').innerText = stats.myOut || 0;
-      document.getElementById('statLineLabel').innerText = `Tổng ${line}`;
-      document.getElementById('statLineOut').innerText = stats.lineOut || 0;
-      document.getElementById('statMyIn').innerText = stats.myIn || 0;
+      // Hiển thị chuẩn PL + thùng lẻ (1400 thùng = 1 PL)
+      const myNetPcs = stats.myNetPcs !== undefined ? stats.myNetPcs : (stats.myOut || 0) * STD_PALLET_QTY;
+      const lineNetPcs = stats.lineNetPcs !== undefined ? stats.lineNetPcs : (stats.lineOut || 0) * STD_PALLET_QTY;
+
+      document.getElementById('statMyOut').innerText = stats.myNetLabel || `${stats.myOut || 0} PL`;
+      document.getElementById('statMyOutPcs').innerText = `${myNetPcs.toLocaleString('vi-VN')} thùng`;
+
+      document.getElementById('statLineLabel').innerText = `Thực xuất ${line}`;
+      document.getElementById('statLineOut').innerText = stats.lineNetLabel || `${stats.lineOut || 0} PL`;
+
+      document.getElementById('statMyRet').innerText = stats.myRetLabel || '0 PL';
+      document.getElementById('statMyInSub').innerText = `Nhập: ${stats.myInLabel || ((stats.myIn || 0) + ' PL')}`;
 
       // Tiến độ kế hoạch nếu FLD nhập mục tiêu (VD: 278 PL)
-      const target = parseInt(targetInputEl.value) || 0;
+      const targetPL = parseInt(targetInputEl.value) || 0;
       const progWrap = document.getElementById('targetProgressWrap');
-      if (target > 0) {
-        const pct = Math.min(100, Math.round(((stats.lineOut || 0) / target) * 100));
-        document.getElementById('statTargetPct').innerText = `/ ${target} PL (${pct}%)`;
+      if (targetPL > 0) {
+        const targetPcs = targetPL * STD_PALLET_QTY;
+        const pct = Math.min(100, Math.round((lineNetPcs / targetPcs) * 100));
+        document.getElementById('statTargetPct').innerText = `/ ${targetPL} PL (${pct}%)`;
         progWrap.classList.remove('hidden');
         document.getElementById('targetProgressBar').style.width = `${pct}%`;
       } else {
-        document.getElementById('statTargetPct').innerText = 'Pallet';
+        document.getElementById('statTargetPct').innerText = `${lineNetPcs.toLocaleString('vi-VN')} thùng`;
         progWrap.classList.add('hidden');
       }
 
-      // Hiển thị gom nhóm theo BIN (thay ghi cộng tay vào sổ)
+      // Hiển thị gom nhóm theo BIN (gồm cả hàng lẻ & trả kho)
       const byBinEl = document.getElementById('statByBinList');
       const binEntries = Object.entries(stats.byBin || {});
       if (binEntries.length === 0) {
-        byBinEl.innerHTML = `<span class="italic text-slate-400">Chưa có lượt xuất nào trong ca này cho ${line}.</span>`;
+        byBinEl.innerHTML = `<span class="italic text-slate-400">Chưa có lượt xuất/trả nào trong ca này cho ${line}.</span>`;
       } else {
-        byBinEl.innerHTML = `<span class="font-bold text-slate-600 mr-1">Đã lấy theo BIN:</span>` +
-          binEntries.map(([b, cnt]) =>
-            `<span class="px-2 py-0.5 bg-slate-800 text-white rounded font-mono font-bold text-[11px]">${b}: ${cnt} PL</span>`
-          ).join('');
+        byBinEl.innerHTML = `<span class="font-bold text-slate-600 mr-1">Thực xuất theo BIN:</span>` +
+          binEntries.map(([b, info]) => {
+            const label = typeof info === 'object' ? info.label : `${info} PL`;
+            const retInfo = (typeof info === 'object' && info.retLabel) ? ` (trả ${info.retLabel})` : '';
+            return `<span class="px-2 py-0.5 bg-slate-800 text-white rounded font-mono font-bold text-[11px]">${b}: ${label}${retInfo}</span>`;
+          }).join('');
       }
     }
 
@@ -1082,24 +1284,31 @@
       }
 
       document.getElementById('historyModalSub').innerText =
-        `${lastShiftStats.shiftName} (${lastShiftStats.workDate}) • 15 lượt quét gần nhất`;
+        `${lastShiftStats.shiftName} (${lastShiftStats.workDate}) • 20 lượt quét gần nhất`;
 
       body.innerHTML = lastShiftStats.recent.map(item => {
         const isOut = item.type === 'Xuất kho';
+        const isRet = item.type === 'Trả kho';
         const isWarn = (item.fefo || '').includes('NGOẠI LỆ');
+        const badgeClass = isOut ? 'bg-red-600 text-white' : (isRet ? 'bg-amber-600 text-white' : 'bg-emerald-600 text-white');
+        const badgeText = isOut ? 'XUẤT' : (isRet ? 'TRẢ KHO' : 'NHẬP');
+        const qtyVal = Number(item.qty) || STD_PALLET_QTY;
+        const partialBadge = qtyVal < STD_PALLET_QTY
+          ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-black">${qtyVal} THÙNG LẺ</span>`
+          : `<span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 text-[10px] font-bold">1 PL</span>`;
+
         return `
-          <div class="p-2.5 rounded-xl border ${isWarn ? 'bg-red-50 border-red-300' : 'bg-slate-50 border-slate-200'} flex items-center justify-between gap-2">
+          <div class="p-2.5 rounded-xl border ${isWarn ? 'bg-red-50 border-red-300' : (isRet ? 'bg-amber-50/60 border-amber-200' : 'bg-slate-50 border-slate-200')} flex items-center justify-between gap-2">
             <div class="min-w-0 space-y-0.5">
               <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="px-1.5 py-0.5 rounded text-[10px] font-black ${isOut ? 'bg-red-600 text-white' : 'bg-emerald-600 text-white'}">
-                  ${isOut ? 'XUẤT' : 'NHẬP'}
-                </span>
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-black ${badgeClass}">${badgeText}</span>
                 <span class="font-mono font-black text-slate-900">BIN ${item.bin}</span>
+                ${partialBadge}
                 ${item.line ? `<span class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 text-[10px] font-bold">${item.line}</span>` : ''}
                 <span class="text-slate-400 font-mono text-[10px]">${item.time}</span>
               </div>
               <div class="font-bold text-slate-800 truncate">
-                ${item.sku} (${item.version}) • Date: <span class="text-red-600 font-mono">${item.prodDate}</span> • ID: ${item.palletId}
+                ${item.sku} (${item.version}) • Date: <span class="text-red-600 font-mono">${item.prodDate || '-'}</span> • ID: ${item.palletId}
               </div>
               <div class="text-[10px] text-slate-500">
                 👤 ${item.operator || '---'} • ${item.fefo || 'OK'}
